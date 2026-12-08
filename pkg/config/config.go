@@ -148,6 +148,9 @@ type Config struct {
 	AudioDTMF              bool    `yaml:"audio_dtmf"`
 	EnableJitterBuffer     bool    `yaml:"enable_jitter_buffer"`
 	EnableJitterBufferProb float64 `yaml:"enable_jitter_buffer_prob"`
+	// EnableOpusConcealment conceals packets lost on room tracks (Opus PLC, or FEC from the next packet)
+	// instead of playing them as silence to the SIP side.
+	EnableOpusConcealment bool `yaml:"enable_opus_concealment"`
 
 	// internal
 	ServiceName string `yaml:"-"`

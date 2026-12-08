@@ -552,6 +552,23 @@ func (r *Room) newRoomCallback(conf *config.Config, rconf RoomConfig) *lksdk.Roo
 					var rh rtp.Handler
 					switch strings.ToLower(codecName) {
 					case "opus":
+						if conf.EnableOpusConcealment {
+							cw, err := opus.DecodeRTP(out, channels, log)
+							if err != nil {
+								log.Errorw("cannot create opus decoder", err)
+								return
+							}
+							defer cw.Close()
+							defer func() {
+								st := cw.Stats()
+								log.Infow("opus concealment", "plcFrames", st.PLCFrames, "fecFrames", st.FECFrames, "latePackets", st.LatePackets)
+							}()
+
+							// The mixer asks the decoder to conceal when this track runs dry.
+							mTrack.SetConcealer(cw)
+							rh = cw
+							break
+						}
 						cw, err := opus.Decode(out, channels, log)
 						if err != nil {
 							log.Errorw("cannot create opus decoder", err)
